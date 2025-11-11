@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Photo Portfolio</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#06b6d4;
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071021 0%, #0b1220 100%);color:#e6eef6}
+
+    .container{
+      max-width:1100px;margin:36px auto;padding:20px;
+      display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start;
+    }
+
+    .sidebar{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius:var(--radius);padding:22px;backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .avatar{
+      width:100%;height:320px;overflow:hidden;border-radius:10px;background:var(--glass);display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+    }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    h1 {
+      font-size:22px;
+      margin:0 0 6px 0;
+    }
+    .meta{color:var(--muted);font-size:14px;margin-bottom:12px}
+    .details{display:grid;gap:8px;font-size:14px}
+    .details div{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px}
+
+    .main{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius:var(--radius);padding:20px;min-height:400px;border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 20px rgba(2,6,23,0.5);
+    }
+    .summary{font-size:15px;color:#dbe9f5;margin-bottom:18px;line-height:1.5}
+
+    /* Tabs */
+    .tabs{display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,0.03);padding-bottom:12px;margin-bottom:14px}
+    .tab-btn{background:transparent;border:0;color:var(--muted);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    .tab-btn[aria-selected="true"]{color:var(--bg);background:var(--accent);box-shadow:0 6px 18px rgba(6,182,212,0.14)}
+
+    .tab-panel{display:none;padding-top:12px}
+    .tab-panel.active{display:block}
+
+    /* Gallery */
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+    .photo{border-radius:10px;overflow:hidden;height:120px;background:#071022}
+    .photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+    /* Responsive */
+    @media (max-width:880px){
+      .container{grid-template-columns:1fr;}
+      .avatar{height:260px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar" aria-label="Profile column">
+      <div class="avatar">
+        <img src="data:image/jpeg;base64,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" alt="Profile photo" />
+      </div>
+      <h1 id="name">Saurabh Bhoyar</h1>
+      <div class="meta">Portrait &amp; Lifestyle Photographer</div>
+      <div class="details">
+        <div><strong>Location:</strong> Mumbai, India</div>
+        <div><strong>Experience:</strong> 8 years</div>
+        <div><strong>Contact:</strong> kichophoto@studio.com</div>
+        <div><strong>Phone:</strong> +91 9876543210</div>
+      </div>
+    </aside>
+
+    <main class="main" aria-live="polite">
+      <div class="summary">
+        <strong>Summary</strong>
+        <p>Hi — I'm Saurabh, a portrait and lifestyle photographer focusing on natural light, storytelling, and authentic moments. I shoot editorial, personal branding, and intimate weddings. Scroll the tabs to see portfolio, services, and how to contact me.</p>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Portfolio sections">
+        <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-about" id="tab-about">About</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-portfolio" id="tab-portfolio">Portfolio</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-services" id="tab-services">Services</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-contact" id="tab-contact">Contact</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-experience" id="tab-experince">Experience</button>
+      </nav>
+
+      <section id="panel-about" class="tab-panel active" role="tabpanel" aria-labelledby="tab-about">
+        <h3>About</h3>
+        <p>I believe in low-intervention direction and capturing people as they are. My approach blends editorial composition with candid moments — creating images that feel both professional and personal.</p>
+      </section>
+
+      <section id="panel-portfolio" class="tab-panel" role="tabpanel" aria-labelledby="tab-portfolio">
+        <h3>Featured Work</h3>
+        <div class="gallery" id="gallery">
+          <div class="photo"><img src="https://d397bfy4gvgcdm.cloudfront.net/209041-DSC_1969.jpeg" alt="engagment photo"></div>
+          <div class="photo"><img src="https://bangalorephotographers.in/blog/wp-content/uploads/2022/08/Wedding-Photography-e1661455773277.jpg" alt="Weeding Photo"></div>
+          <div class="photo"><img src="https://www.shutterstock.com/shutterstock/photos/1511611835/display_1500/stock-photo-indian-bride-mehendi-type-bride-ceremony-mehendi-function-1511611835.jpg" alt="Mehandi Photo"></div>
+          <div class="photo"><img src="https://images.prismic.io/memoriesdesigner/Zem1unUurf2G3MBG_9.png.jpg?auto=format%2Ccompress&rect=0%2C1%2C4811%2C7207&w=4000&h=1498" alt="Reception Photo"></div>
+        </div>
+      </section>
+
+      <section id="panel-services" class="tab-panel" role="tabpanel" aria-labelledby="tab-services">
+        <h3>Services & Pricing</h3>
+        <ul>
+          <li><strong>Portrait Session:</strong> 2-hour shoot — ₹8,000 (digital deliverables)</li>
+          <li><strong>Branding Session:</strong> Half-day — ₹18,000 (includes consultation & retouching)</li>
+          <li><strong>Event Coverage:</strong> From ₹25,000 (custom packages)</li>
+        </ul>
+      </section>
+
+      <section id="panel-experience" class="tab-panel" role="tabpanel" aria-labelledby="tab-experince">
+        <h3> Experience</h3>
+        <p> I have experince in lifestyle photography, wildlife photography,wedding photography, cinemtaics</p>
+      
+
+      </section>
+
+
+
+      <section id="panel-contact" class="tab-panel" role="tabpanel" aria-labelledby="tab-contact">
+        <h3>Contact</h3>
+        <p>To book or inquire about rates and availability, email <a href="mailto:kichophoto@studio.com">kichophoto@studio.com</a> or call +91 98765 43210.</p>
+        <form onsubmit="event.preventDefault();alert('Form demo — replace with real endpoint');" style="margin-top:12px;display:grid;gap:8px;max-width:420px">
+          <input name="name" placeholder="Your name" required style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+          <input name="email" type="email" placeholder="Email" required style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+          <textarea name="message" placeholder="Message" rows="4" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit"></textarea>
+          <button type="submit" style="padding:10px;border-radius:10px;border:0;background:var(--accent);font-weight:700;cursor:pointer">Send</button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Simple accessible tabs
+    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+    const panels = Array.from(document.querySelectorAll('.tab-panel'));
+    tabs.forEach(t => t.addEventListener('click', e => {
+      const targetId = t.getAttribute('aria-controls');
+      tabs.forEach(x => x.setAttribute('aria-selected','false'));
+      t.setAttribute('aria-selected','true');
+      panels.forEach(p => p.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+    }));
+
+    // Keyboard nav for tabs
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('keydown', e => {
+        if(e.key === 'ArrowRight') tabs[(idx+1)%tabs.length].focus();
+        if(e.key === 'ArrowLeft') tabs[(idx-1+tabs.length)%tabs.length].focus();
+      })
+    })
+  </script>
+</body>
+</html>
